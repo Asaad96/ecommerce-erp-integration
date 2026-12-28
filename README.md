@@ -4,9 +4,24 @@
 
 A runnable, independent reconstruction of an order-management workflow inspired by a real ERP implementation I worked on. It uses synthetic data only. It is not the former employer's production code, server backup, or an active marketplace connection.
 
-## Business problem
+## Project overview
 
-Managing orders from Ozon and multiple Wildberries accounts required consistent product identification, visibility into available stock, and a review step before dispatch. Returns needed to be classified as resalable or damaged. A centralized ERP reduced fragmented manual work and made inventory operations easier to track.
+The original project began as an operational problem, not a software exercise. A marketplace business needed to manage orders, inventory and returns from Ozon, two Wildberries accounts and its own online store. Processing information separately across sales channels made it harder to know what was available in the warehouse, prepare shipments and keep stock records consistent.
+
+I proposed a centralized ERP system, explained its business value to the owner, and set it up on an existing company computer. The goal was to make day-to-day operations more reliable, reduce manual work and avoid avoidable stock discrepancies and shipping delays without requiring a new enterprise IT infrastructure.
+
+### Problems addressed and solutions
+
+| Operational problem | Approach in the original project | Business value |
+|---|---|---|
+| Different order formats across marketplaces | Developed Python parsing and mapping logic for marketplace-specific order data and integrated the workflow with the ERP. | Less repetitive manual processing and a common workflow across channels. |
+| Different product identifiers across sales accounts | Mapped marketplace product identifiers to internal ERP SKUs. | Easier matching of orders to the correct warehouse products. |
+| Fragmented inventory and shipment records | Configured centralized stock, warehouse, sales-order and shipment workflows in Dolibarr. | Better visibility into available inventory and order fulfillment. |
+| Resalable and damaged returns mixed together | Configured separate handling for usable inventory and damaged returns. | Helps prevent damaged products from returning to available stock and makes inventory losses easier to identify. |
+| Risk of losing business data if the local computer failed | Configured persistent storage, periodic encrypted backups and off-device copies. | A recovery path that does not depend on the original machine remaining operational. |
+| Maintaining a local service | Configured Podman containers, networking, ports, logging and automatic startup. | More manageable services and a way to investigate operational errors. |
+
+These are the business problems the original implementation was intended to address. No measured time savings, error-rate reductions or revenue increases are attributed to the ERP here because the original production environment and its metrics are unavailable.
 
 ## My original contribution
 
@@ -30,6 +45,18 @@ Open **http://127.0.0.1:8765**. Import the sample Ozon and Wildberries reports. 
 The localhost-only UI is a learning and portfolio tool, not an authenticated public service. The included PDF adapter reads deliberately synthetic fixture layouts using optional PyMuPDF. Real marketplace export layouts may differ.
 
 [View a read-only HTML preview of the example workflow](docs/demo-preview.html) (download and open locally).
+
+## How the portfolio demo demonstrates the solutions
+
+The reconstruction turns the original workflow into repeatable examples using fictional order and inventory records:
+
+1. **Import an order twice.** The same marketplace order is not created again, protecting against repeated report uploads.
+2. **Import an order with an unknown product identifier.** The order waits for SKU mapping rather than modifying the wrong product's stock.
+3. **Try to ship more than is available.** The shipment is blocked until the inventory discrepancy is resolved; stock is updated only when a valid shipment is confirmed.
+4. **Process a return.** Resalable units return to available stock, while damaged units remain separate.
+5. **Create and restore a backup.** A local SQLite snapshot demonstrates the recovery approach without access to the former employer's data.
+
+These safeguards are implemented and tested in this repository. They illustrate the approach to the original business problems, not a claim that every demo feature was deployed in production.
 
 ## What this demo implements
 
