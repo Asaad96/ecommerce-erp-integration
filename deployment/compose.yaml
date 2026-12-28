@@ -1,0 +1,36 @@
+# Optional standalone lab; not linked to the SQLite portfolio simulator.
+services:
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: demoerp
+      MARIADB_USER: demoerp
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set a unique lab database password}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set a unique lab root password}
+    volumes:
+      - db:/var/lib/mysql
+    restart: unless-stopped
+  dolibarr:
+    image: dolibarr/dolibarr:${DOLIBARR_TAG:?Choose an official supported image tag}
+    depends_on:
+      - mariadb
+    environment:
+      DOLI_DB_HOST: mariadb
+      DOLI_DB_NAME: demoerp
+      DOLI_DB_USER: demoerp
+      DOLI_DB_PASSWORD: ${DB_PASSWORD:?Set a unique lab database password}
+      DOLI_ADMIN_LOGIN: demo-admin
+      DOLI_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set a unique lab admin password}
+      DOLI_URL_ROOT: http://localhost:8080
+      DOLI_INIT_DEMO: "0"
+      DOLI_CRON: "0"
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - documents:/var/www/documents
+      - custom:/var/www/html/custom
+    restart: unless-stopped
+volumes:
+  db:
+  documents:
+  custom:

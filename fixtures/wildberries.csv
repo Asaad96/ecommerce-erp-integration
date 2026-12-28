@@ -1,0 +1,4 @@
+shipment_id,vendor_code,qty
+DEMO-WB-001,W-NOTE,2
+DEMO-WB-001,W-PEN,4
+DEMO-WB-002,W-UNKNOWN,1
