@@ -1,6 +1,6 @@
 # Marketplace ERP Integration | Portfolio Demo
 
-**Asaad M. Baz · E-commerce operations × systems integration**
+**E-commerce operations × systems integration**
 
 A runnable, independent reconstruction of an order-management workflow inspired by a real ERP implementation I worked on. It uses synthetic data only. It is not the former employer's production code, server backup, or an active marketplace connection.
 
